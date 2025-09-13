@@ -1,23 +1,32 @@
-import { createRootRouteWithContext, createRouter, createRoute, redirect, stripSearchParams } from '@tanstack/react-router';
 import { QueryClient } from '@tanstack/react-query';
+import {
+  createRootRouteWithContext,
+  createRouter,
+  createRoute,
+  redirect,
+  stripSearchParams,
+} from '@tanstack/react-router';
 
-import { App } from '@/layout';
 import { NotFound, Pending, Error } from '@/components';
+import { App } from '@/layout';
+import {
+  characterSearchSchema,
+  characterSearchDefaults,
+  characterParamsSchema,
+} from '@/lib/schemas.ts';
 import { CharactersIndex, CharactersId } from '@/pages';
-import { characterSearchSchema, characterSearchDefaults } from '@/lib/schemas.ts';
 
-const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: App,
   notFoundComponent: NotFound,
   loader: ({ location }) => {
     if (location.pathname === '/') {
-      throw redirect({ to: '/characters' })
+      return redirect({ to: '/characters', search: characterSearchDefaults });
     }
-  }
-})
+  },
+});
 
-
-const charactersRoute = createRoute({
+export const charactersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'characters',
 });
@@ -28,21 +37,20 @@ export const charactersIndexRoute = createRoute({
   component: CharactersIndex,
   validateSearch: characterSearchSchema,
   search: {
-    middlewares: [
-      stripSearchParams(characterSearchDefaults)
-    ],
-  }
+    middlewares: [stripSearchParams(characterSearchDefaults)],
+  },
 });
 
-const charactersIdRoute = createRoute({
+export const charactersIdRoute = createRoute({
   getParentRoute: () => charactersRoute,
   path: '$id',
   component: CharactersId,
-})
+  params: characterParamsSchema,
+});
 
-const routeTree = rootRoute.addChildren([
+export const routeTree = rootRoute.addChildren([
   charactersRoute.addChildren([charactersIndexRoute, charactersIdRoute]),
-])
+]);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,7 +59,7 @@ export const queryClient = new QueryClient({
       retry: 2,
     },
   },
-})
+});
 
 export const router = createRouter({
   routeTree,
@@ -64,10 +72,10 @@ export const router = createRouter({
   defaultPreloadStaleTime: 0,
   defaultStructuralSharing: true,
   scrollRestoration: true,
-})
+});
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router
+    router: typeof router;
   }
 }

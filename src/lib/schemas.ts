@@ -18,7 +18,7 @@ export const characterSearchDefaults = {
   pageSize: PageSize.MEDIUM,
   name: '',
   status: CharacterStatus.ALL,
-}
+};
 
 export const characterSearchSchema = z.object({
   page: z
@@ -31,15 +31,22 @@ export const characterSearchSchema = z.object({
     .union([z.literal(PageSize.SMALL), z.literal(PageSize.MEDIUM), z.literal(PageSize.LARGE)])
     .default(characterSearchDefaults.pageSize)
     .catch(characterSearchDefaults.pageSize),
-  name: z
-    .string()
-    .trim()
-    .default(characterSearchDefaults.name)
-    .catch(characterSearchDefaults.name),
+  name: z.string().trim().default(characterSearchDefaults.name).catch(characterSearchDefaults.name),
   status: z
-    .enum([CharacterStatus.ALL, CharacterStatus.ALIVE, CharacterStatus.DEAD, CharacterStatus.UNKNOWN])
+    .enum([
+      CharacterStatus.ALL,
+      CharacterStatus.ALIVE,
+      CharacterStatus.DEAD,
+      CharacterStatus.UNKNOWN,
+    ])
     .default(characterSearchDefaults.status)
     .catch(characterSearchDefaults.status),
 });
 
 export type CharacterSearchParams = z.infer<typeof characterSearchSchema>;
+
+export const characterParamsSchema = z.object({
+  id: z.number().int().nonnegative(),
+});
+
+export type CharacterParams = z.infer<typeof characterParamsSchema>;

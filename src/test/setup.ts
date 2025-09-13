@@ -1,11 +1,18 @@
-import { beforeAll, afterEach, afterAll, expect } from 'vitest'
-import '@testing-library/jest-dom/vitest'
-import { server } from './mocks/server'
+import { beforeAll, afterEach, afterAll, expect } from 'vitest';
+import '@testing-library/jest-dom/vitest';
 
-beforeAll(() => server.listen())
+import { server } from './mocks/server';
 
-afterEach(() => server.resetHandlers())
+beforeAll(() => {
+  server.listen();
+});
 
-afterAll(() => server.close())
+afterEach(() => {
+  server.resetHandlers();
+});
 
-Object.assign(globalThis, { expect })
+afterAll(() => {
+  server.close();
+});
+
+Object.assign(globalThis, { expect });

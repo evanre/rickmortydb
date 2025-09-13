@@ -1,19 +1,24 @@
-import { FC } from 'react';
-import { RefreshCw, RotateCcw, Search } from 'lucide-react';
-import { useForm } from '@tanstack/react-form'
-import { Input } from '@/components/ui/input.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select.tsx';
-import { Button } from '@/components/ui/button.tsx';
+import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
+import { RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { type FC } from 'react';
+
+import { Button } from '@/components/ui/button.tsx';
+import { Input } from '@/components/ui/input.tsx';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select.tsx';
 
 interface CharactersFilterProps {
   isQueryLoading: boolean;
 }
 
-export const CharactersFilter: FC<CharactersFilterProps> = ({
-  isQueryLoading
-}) => {
-  const navigate = useNavigate({ from: '/' })
+export const CharactersFilter: FC<CharactersFilterProps> = ({ isQueryLoading }) => {
+  const navigate = useNavigate({ from: '/' });
 
   const form = useForm({
     defaultValues: {
@@ -26,27 +31,28 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
           page: 1,
           pageSize: search.pageSize,
           name: value.name,
-          status: value.status === 'all' ? undefined : value.status as 'alive' | 'dead' | 'unknown',
+          status:
+            value.status === 'all' ? undefined : (value.status as 'alive' | 'dead' | 'unknown'),
         }),
-      })
+      });
     },
   });
 
   return (
     <div className="mb-6 space-y-4">
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row">
         <form.Field name="name">
           {(field) => (
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
                 <Input
                   id={field.name}
                   name={field.name}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => {
-                    field.handleChange(e.target.value)
+                    field.handleChange(e.target.value);
                     navigate({
                       search: createCleanSearchParams({
                         page: 1,
@@ -54,7 +60,7 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
                         name: e.target.value,
                         status: search.status,
                       }),
-                    })
+                    });
                   }}
                   placeholder="Search characters by name..."
                   className="pl-10"
@@ -69,8 +75,9 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
             <Select
               value={field.state.value ?? 'all'}
               onValueChange={(value) => {
-                const status = value === 'all' ? undefined : value as 'alive' | 'dead' | 'unknown'
-                field.handleChange(status ?? 'all')
+                const status =
+                  value === 'all' ? undefined : (value as 'alive' | 'dead' | 'unknown');
+                field.handleChange(status ?? 'all');
                 navigate({
                   search: createCleanSearchParams({
                     page: 1,
@@ -78,7 +85,7 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
                     name: search.name,
                     status,
                   }),
-                })
+                });
               }}
             >
               <SelectTrigger className="w-[180px]">
@@ -95,15 +102,15 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
         </form.Field>
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-sm text-gray-600">Items per page:</span>
           <Select
             value={String(search.pageSize)}
             onValueChange={(value) => {
-              const parsed = parseInt(value, 10)
-              const pageSize: 10 | 20 | 50 = parsed === 10 ? 10 : parsed === 50 ? 50 : 20
-              handlePageSizeChange(pageSize)
+              const parsed = parseInt(value, 10);
+              const pageSize: 10 | 20 | 50 = parsed === 10 ? 10 : parsed === 50 ? 50 : 20;
+              handlePageSizeChange(pageSize);
             }}
           >
             <SelectTrigger className="w-[80px]">
@@ -119,20 +126,15 @@ export const CharactersFilter: FC<CharactersFilterProps> = ({
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleClear}>
-            <RotateCcw className="h-4 w-4 mr-2" />
+            <RotateCcw className="mr-2 h-4 w-4" />
             Clear
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            disabled={isQueryLoading}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isQueryLoading ? 'animate-spin' : ''}`} />
+          <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isQueryLoading}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${isQueryLoading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
         </div>
       </div>
     </div>
-  )
+  );
 };

@@ -1,15 +1,21 @@
-import { StrictMode } from 'react'
-import ReactDOM from 'react-dom/client'
-import { RouterProvider } from '@tanstack/react-router'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
-import { Toaster } from '@/components/ui/sonner'
-import { router, queryClient } from './router.tsx'
+import { StrictMode } from 'react';
+import ReactDOM from 'react-dom/client';
 
-import './styles.css'
-import reportWebVitals from './reportWebVitals.ts'
+import { Toaster } from '@/components/ui/sonner';
 
-const root = ReactDOM.createRoot(document.getElementById('app')!)
+import reportWebVitals from './reportWebVitals.ts';
+import './styles.css';
+import { router, queryClient } from './router.tsx';
+
+const container = document.getElementById('app');
+if (!container) {
+  throw new Error('Root element "#app" not found');
+}
+
+const root = ReactDOM.createRoot(container);
 root.render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -21,4 +27,5 @@ root.render(
   </StrictMode>,
 );
 
+// eslint-disable-next-line no-console
 reportWebVitals(console.log);

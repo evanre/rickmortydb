@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router';
+
 import { ThemeToggle } from '@/components';
 
 export default function Header() {
@@ -14,7 +15,7 @@ export default function Header() {
               name: undefined,
               status: undefined,
             }}
-            className="text-2xl font-bold text-green-600 hover:text-green-700 transition-colors"
+            className="text-2xl font-bold text-green-600 transition-colors hover:text-green-700"
           >
             🛸 Rick & Morty DB
           </Link>
@@ -22,5 +23,5 @@ export default function Header() {
         </nav>
       </div>
     </header>
-  )
+  );
 }

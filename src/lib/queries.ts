@@ -1,11 +1,13 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { getCharacters, getCharacter } from 'rickmortyapi';
-import type { CharacterSearchParams } from './schemas'
+
+import type { CharacterSearchParams } from '@/lib/schemas';
 
 export const queryKeys = {
-  characters: (params: CharacterSearchParams) => ['characters', params.page, params.pageSize, params.name, params.status] as const,
+  characters: (params: CharacterSearchParams) =>
+    ['characters', params.page, params.pageSize, params.name, params.status] as const,
   character: (id: number) => ['character', id] as const,
-} as const
+} as const;
 
 export const useCharacters = (params: CharacterSearchParams) => {
   return useQuery({
@@ -14,7 +16,7 @@ export const useCharacters = (params: CharacterSearchParams) => {
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     gcTime: 5 * 60 * 1000,
-  })
+  });
 };
 
 export const useCharacter = (id: number) => {
@@ -22,5 +24,5 @@ export const useCharacter = (id: number) => {
     queryKey: queryKeys.character(id),
     queryFn: () => getCharacter(id),
     staleTime: 60 * 1000,
-  })
+  });
 };

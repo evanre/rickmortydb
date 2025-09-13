@@ -1,13 +1,18 @@
-const reportWebVitals = (onPerfEntry?: () => void) => {
-  if (onPerfEntry && onPerfEntry instanceof Function) {
-    import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
-      onCLS(onPerfEntry)
-      onINP(onPerfEntry)
-      onFCP(onPerfEntry)
-      onLCP(onPerfEntry)
-      onTTFB(onPerfEntry)
-    })
-  }
-}
+import type { MetricType } from 'web-vitals';
 
-export default reportWebVitals
+const reportWebVitals = async (onPerfEntry?: (metric: MetricType) => void): Promise<void> => {
+  if (typeof onPerfEntry !== 'function') return;
+
+  try {
+    const { onCLS, onINP, onFCP, onLCP, onTTFB } = await import('web-vitals');
+    onCLS(onPerfEntry);
+    onINP(onPerfEntry, { reportAllChanges: true });
+    onFCP(onPerfEntry);
+    onLCP(onPerfEntry);
+    onTTFB(onPerfEntry);
+  } catch (err) {
+    if (import.meta.env.DEV) console.warn('web-vitals dynamic import failed', err);
+  }
+};
+
+export default reportWebVitals;

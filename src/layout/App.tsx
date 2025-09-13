@@ -1,0 +1,26 @@
+import type { FC } from 'react';
+import { Outlet } from '@tanstack/react-router'
+import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+
+
+import Header from '../components/Header';
+
+export const App: FC = () => {
+  return (
+    <>
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <main>
+          <Outlet />
+        </main>
+      </div>
+      {process.env.NODE_ENV === 'development' && (
+        <>
+          <ReactQueryDevtools buttonPosition="top-right" />
+          <TanStackRouterDevtools position="bottom-right" />
+        </>
+      )}
+    </>
+  )
+};

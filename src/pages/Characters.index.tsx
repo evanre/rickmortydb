@@ -1,29 +1,20 @@
-import { pick, defaults } from 'lodash';
-import { useMemo, type FC } from 'react';
+import { type FC } from 'react';
 
-import { useCharacters } from '@/lib/queries';
-// import { CharactersFilter } from '@/components';
+import { CharactersFilter } from '@/components';
 // import { useCharacters, queryKeys } from '@/lib/queries'
-import { characterSearchDefaults } from '@/lib/schemas';
-import { typedKeys } from '@/lib/utils';
-import { charactersIndexRoute } from '@/router';
+// import { useCharactersData } from '@/lib/queries';
+// import { useCharactersSearch } from '@/lib/searches';
 
 export const CharactersIndex: FC = () => {
-  const rawSearch = charactersIndexRoute.useSearch();
-  const search = useMemo(() => {
-    const filtered = pick(rawSearch, typedKeys(characterSearchDefaults));
-    return defaults(filtered, characterSearchDefaults);
-  }, [rawSearch]);
+  // const {
+  //   data,
+  //   error,
+  //   isLoading: isQueryLoading,
+  //   isPlaceholderData,
+  //   refetch,
+  // } = useCharactersData(search);
 
-  const {
-    data,
-    error,
-    isLoading: isQueryLoading,
-    isPlaceholderData,
-    refetch,
-  } = useCharacters(search);
-
-  console.log('Search params:', data);
+  // console.log('Search params:', data);
 
   return (
     <div className="container mx-auto p-6">
@@ -34,7 +25,7 @@ export const CharactersIndex: FC = () => {
         </p>
       </div>
 
-      {/*<CharactersFilter isQueryLoading={true}/>*/}
+      <CharactersFilter />
     </div>
   );
 };

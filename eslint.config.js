@@ -15,7 +15,7 @@ import vitest from 'eslint-plugin-vitest';
 export default tseslint.config(
   {
     name: 'base',
-    ignores: ['dist', 'coverage', '.vite', 'node_modules', '*.config.*cjs'],
+    ignores: ['dist', 'coverage', '.vite', 'node_modules', '*.config.{js,cjs,mjs}'],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -158,6 +158,10 @@ export default tseslint.config(
       'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 1 }],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-debugger': 'error',
+      'no-restricted-syntax': ['error', {
+        message: 'Do not import default from lodash-es. Use a namespace import (* as) instead.',
+        selector: 'ImportDeclaration[source.value="lodash-es"] ImportDefaultSpecifier',
+      }],
       semi: ['error', 'always'],
     },
   },

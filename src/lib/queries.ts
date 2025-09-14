@@ -9,7 +9,7 @@ export const queryKeys = {
   character: (id: number) => ['character', id] as const,
 } as const;
 
-export const useCharacters = (params: CharacterSearchParams) => {
+export const useCharactersData = (params: CharacterSearchParams) => {
   return useQuery({
     queryKey: queryKeys.characters(params),
     queryFn: () => getCharacters(params),

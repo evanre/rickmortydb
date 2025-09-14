@@ -1,140 +1,111 @@
-import { useForm } from '@tanstack/react-form';
-import { useNavigate } from '@tanstack/react-router';
+import { useStore } from '@tanstack/react-form';
+import * as _ from 'lodash-es';
 import { RefreshCw, RotateCcw, Search } from 'lucide-react';
-import { type FC } from 'react';
+import { useEffect, type FC } from 'react';
 
+import { useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button.tsx';
-import { Input } from '@/components/ui/input.tsx';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select.tsx';
+import { CharacterStatus, PageSize } from '@/lib/schemas';
+import { useCharactersSearch } from '@/lib/searches';
+import { cn } from '@/lib/utils';
 
-interface CharactersFilterProps {
-  isQueryLoading: boolean;
-}
+export const CharactersFilter: FC = () => {
+  const { searchCurrent, searchDefaults, navigate, debouncedNavigate } = useCharactersSearch();
 
-export const CharactersFilter: FC<CharactersFilterProps> = ({ isQueryLoading }) => {
-  const navigate = useNavigate({ from: '/' });
+  const form = useAppForm({
+    defaultValues: searchCurrent,
+    onSubmit: ({ value }) => {
+      if (_.isEqual(value, searchCurrent)) {
+        return;
+      }
+      const next = { ...value, page: 1 };
 
-  const form = useForm({
-    defaultValues: {
-      name: search.name,
-      status: search.status ?? 'all',
-    },
-    onSubmit: async ({ value }) => {
-      navigate({
-        search: createCleanSearchParams({
-          page: 1,
-          pageSize: search.pageSize,
-          name: value.name,
-          status:
-            value.status === 'all' ? undefined : (value.status as 'alive' | 'dead' | 'unknown'),
-        }),
-      });
+      if (next.name !== searchCurrent.name) {
+        debouncedNavigate(next);
+      } else {
+        void navigate({ search: next, replace: true });
+      }
     },
   });
+  const values = useStore(form.store, (state) => state.values);
+
+  const isQueryLoading = false;
+
+  useEffect(() => {
+    void form.handleSubmit(values);
+  }, [form, values]);
 
   return (
-    <div className="mb-6 space-y-4">
+    <form
+      className="mb-6 space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
       <div className="flex flex-col gap-4 sm:flex-row">
-        <form.Field name="name">
+        <form.AppField name="name">
           {(field) => (
-            <div className="flex-1">
-              <div className="relative">
+            <field.TextField
+              wrapperProps={{ className: 'flex-1 relative' }}
+              startAdornment={
                 <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => {
-                    field.handleChange(e.target.value);
-                    navigate({
-                      search: createCleanSearchParams({
-                        page: 1,
-                        pageSize: search.pageSize,
-                        name: e.target.value,
-                        status: search.status,
-                      }),
-                    });
-                  }}
-                  placeholder="Search characters by name..."
-                  className="pl-10"
-                />
-              </div>
-            </div>
+              }
+              placeholder="Search characters by name..."
+              className="pl-10"
+            />
           )}
-        </form.Field>
+        </form.AppField>
 
-        <form.Field name="status">
+        <form.AppField name="status">
           {(field) => (
-            <Select
-              value={field.state.value ?? 'all'}
-              onValueChange={(value) => {
-                const status =
-                  value === 'all' ? undefined : (value as 'alive' | 'dead' | 'unknown');
-                field.handleChange(status ?? 'all');
-                navigate({
-                  search: createCleanSearchParams({
-                    page: 1,
-                    pageSize: search.pageSize,
-                    name: search.name,
-                    status,
-                  }),
-                });
-              }}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="alive">Alive</SelectItem>
-                <SelectItem value="dead">Dead</SelectItem>
-                <SelectItem value="unknown">Unknown</SelectItem>
-              </SelectContent>
-            </Select>
+            <field.SelectField
+              placeholder="Filter by status"
+              anyOptionLabel="Any status"
+              options={[
+                ...Object.values(CharacterStatus).map((value) => ({
+                  label: _.capitalize(value),
+                  value,
+                })),
+              ]}
+              className="w-[200px]"
+            />
           )}
-        </form.Field>
+        </form.AppField>
       </div>
 
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Items per page:</span>
-          <Select
-            value={String(search.pageSize)}
-            onValueChange={(value) => {
-              const parsed = parseInt(value, 10);
-              const pageSize: 10 | 20 | 50 = parsed === 10 ? 10 : parsed === 50 ? 50 : 20;
-              handlePageSizeChange(pageSize);
-            }}
-          >
-            <SelectTrigger className="w-[80px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <form.AppField name="pageSize">
+          {(field) => (
+            <field.SelectField
+              wrapperProps={{ className: 'flex items-center gap-2' }}
+              label="Items per page:"
+              labelProps={{ className: 'text-sm text-gray-600 m-0' }}
+              options={[PageSize.SMALL, PageSize.MEDIUM, PageSize.LARGE]}
+              className="w-[80px]"
+            />
+          )}
+        </form.AppField>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleClear}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={() => {
+              form.reset(searchDefaults);
+              void form.handleSubmit();
+            }}
+          >
             <RotateCcw className="mr-2 h-4 w-4" />
             Clear
           </Button>
-          <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isQueryLoading}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${isQueryLoading ? 'animate-spin' : ''}`} />
+          <Button variant="outline" size="sm" type="button" disabled={isQueryLoading}>
+            <RefreshCw className={cn('mr-2 h-4 w-4', { 'animate-spin': isQueryLoading })} />
             Refresh
           </Button>
         </div>
       </div>
-    </div>
+    </form>
   );
 };

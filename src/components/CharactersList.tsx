@@ -12,7 +12,7 @@ import { type Character } from 'rickmortyapi';
 import { toast } from 'sonner';
 
 import { RickAndMortyAPI } from '@/lib/api';
-import { useCharacters, queryKeys } from '@/lib/queries';
+import { useCharactersData, queryKeys } from '@/lib/queries';
 import type { CharacterSearchParams } from '@/lib/schemas';
 
 import { CharactersFilter } from './CharactersFilter';
@@ -76,7 +76,7 @@ export function CharactersList() {
     isLoading: isQueryLoading,
     isPlaceholderData,
     refetch,
-  } = useCharacters(searchParams);
+  } = useCharactersData(searchParams);
 
   const handleClear = () => {
     form.reset({

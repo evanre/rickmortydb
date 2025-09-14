@@ -7,43 +7,37 @@ export enum PageSize {
 }
 
 export enum CharacterStatus {
-  ALL = '',
   ALIVE = 'alive',
   DEAD = 'dead',
   UNKNOWN = 'unknown',
 }
 
-export const characterSearchDefaults = {
-  page: 1,
-  pageSize: PageSize.MEDIUM,
-  name: '',
-  status: CharacterStatus.ALL,
-};
-
 export const characterSearchSchema = z.object({
-  page: z
-    .number()
-    .int()
-    .min(1)
-    .default(characterSearchDefaults.page)
-    .catch(characterSearchDefaults.page),
+  page: z.number().int().min(1).default(1).catch(1),
   pageSize: z
     .union([z.literal(PageSize.SMALL), z.literal(PageSize.MEDIUM), z.literal(PageSize.LARGE)])
-    .default(characterSearchDefaults.pageSize)
-    .catch(characterSearchDefaults.pageSize),
-  name: z.string().trim().default(characterSearchDefaults.name).catch(characterSearchDefaults.name),
+    .default(PageSize.MEDIUM)
+    .catch(PageSize.MEDIUM),
+  name: z.string().min(3).trim().default('').catch(''),
   status: z
-    .enum([
-      CharacterStatus.ALL,
-      CharacterStatus.ALIVE,
-      CharacterStatus.DEAD,
-      CharacterStatus.UNKNOWN,
+    .union([
+      z.literal(CharacterStatus.ALIVE),
+      z.literal(CharacterStatus.DEAD),
+      z.literal(CharacterStatus.UNKNOWN),
+      z.string().length(0),
     ])
-    .default(characterSearchDefaults.status)
-    .catch(characterSearchDefaults.status),
+    .default('')
+    .catch(''),
 });
 
 export type CharacterSearchParams = z.infer<typeof characterSearchSchema>;
+
+export const characterSearchDefaults: CharacterSearchParams = {
+  page: 1,
+  pageSize: PageSize.MEDIUM,
+  name: '',
+  status: '',
+};
 
 export const characterParamsSchema = z.object({
   id: z.number().int().nonnegative(),

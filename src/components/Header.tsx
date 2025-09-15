@@ -4,13 +4,13 @@ import { ThemeToggle } from '@/components';
 
 export default function Header() {
   return (
-    <header className="border-b bg-white">
+    <header className="bg-background border-b">
       <div className="container mx-auto px-6 py-4">
         <nav className="flex items-center justify-between">
           <Link
             to="/"
             preload={false}
-            className="text-2xl font-bold text-green-600 transition-colors hover:text-green-700"
+            className="text-primary hover:text-primary/80 text-2xl font-bold transition-colors"
           >
             🛸 Rick & Morty DB
           </Link>

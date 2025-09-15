@@ -69,7 +69,7 @@ export function CharactersList() {
           <Link
             to="/character/$id"
             params={{ id: row.original.id }}
-            className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
+            className="text-primary hover:text-primary/80 font-medium hover:underline"
             onMouseEnter={() => {
               void queryClient.prefetchQuery(characterQueryOptions(row.original.id));
             }}
@@ -135,7 +135,7 @@ export function CharactersList() {
       <div className="container mx-auto">
         <div className="text-center">
           <h2 className="mb-4 text-2xl font-bold text-red-600">Error Loading Characters</h2>
-          <p className="mb-4 text-gray-600">{error.message}</p>
+          <p className="text-muted-foreground mb-4">{error.message}</p>
           <Button onClick={handleRefresh}>Try Again</Button>
         </div>
       </div>
@@ -145,9 +145,9 @@ export function CharactersList() {
   return (
     <>
       {data && (
-        <div className="mb-4 text-sm text-gray-600">
+        <div className="text-muted-foreground mb-4 text-sm">
           Showing {itemsRange.start} to {itemsRange.end} of {itemsRange.total} characters
-          {isQueryFetching && <span className="ml-2 text-blue-600">(Data is fetching)</span>}
+          {isQueryFetching && <span className="text-primary ml-2">(Data is fetching)</span>}
         </div>
       )}
 
@@ -189,7 +189,7 @@ export function CharactersList() {
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
                   <div className="space-y-2">
-                    <p className="text-gray-500">No characters found</p>
+                    <p className="text-muted-foreground">No characters found</p>
                     <Button variant="outline" size="sm" onClick={() => void resetFilters()}>
                       Clear filters
                     </Button>
@@ -203,7 +203,7 @@ export function CharactersList() {
 
       {data?.info?.pages && data.info.pages > 1 && (
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-sm text-gray-600">
+          <div className="text-muted-foreground text-sm">
             Page {filters.page} of {data.info.pages}
           </div>
           <div className="flex items-center gap-2">

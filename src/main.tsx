@@ -26,6 +26,8 @@ function renderApp() {
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          storageKey="rickmorty-theme"
+          enableColorScheme
         >
           <RouterProvider router={router} />
           <Toaster />

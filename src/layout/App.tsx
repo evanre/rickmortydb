@@ -8,7 +8,7 @@ import Header from '../components/Header';
 export const App: FC = () => {
   return (
     <>
-      <div className="min-h-screen bg-gray-50">
+      <div className="bg-background min-h-screen">
         <Header />
         <main>
           <Outlet />

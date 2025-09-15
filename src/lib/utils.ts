@@ -28,7 +28,8 @@ export const getPageStr = (url: null | URL, pageNumber: number): string | null =
 };
 
 export const statusClasses: Record<CharacterStatus, string> = {
-  [CharacterStatus.Alive]: 'bg-green-100 text-green-600',
-  [CharacterStatus.Dead]: 'bg-red-100 text-red-600',
-  [CharacterStatus.Unknown]: 'bg-gray-100 text-gray-600',
+  [CharacterStatus.Alive]:
+    'bg-green-500/20 text-green-600 dark:bg-green-500/30 dark:text-green-400',
+  [CharacterStatus.Dead]: 'bg-red-500/20 text-red-600 dark:bg-red-500/30 dark:text-red-400',
+  [CharacterStatus.Unknown]: 'bg-muted text-muted-foreground',
 };

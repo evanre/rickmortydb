@@ -1,18 +1,48 @@
 import { ExternalLink } from 'lucide-react';
 import { type FC } from 'react';
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Skeleton,
+} from '@/components/ui';
 import { useEpisodesData } from '@/lib/queries';
 
 export const CharacterEpisodes: FC<{ episodeIds?: number[] }> = ({ episodeIds = [] }) => {
-  const { data = [] } = useEpisodesData(episodeIds);
+  const { data = [], isLoading } = useEpisodesData(episodeIds);
   const dataArray = Array.isArray(data) ? data : [data];
 
   return (
     <div>
       <h2 className="mb-4 text-xl font-semibold">Episodes</h2>
 
-      {dataArray.length > 0 ? (
+      {isLoading ? (
+        <div className="overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Episode</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Air Date</TableHead>
+                <TableHead className="w-[100px]">Link</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array.from({ length: Math.min(episodeIds.length || 5, 10) }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={4}>
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : dataArray.length > 0 ? (
         <div className="overflow-hidden rounded-lg border">
           <Table>
             <TableHeader>
@@ -34,7 +64,7 @@ export const CharacterEpisodes: FC<{ episodeIds?: number[] }> = ({ episodeIds = 
                       href={episode.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center text-blue-600 hover:text-blue-800"
+                      className="text-primary hover:text-primary/80 inline-flex items-center"
                       title="View episode details"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -46,7 +76,9 @@ export const CharacterEpisodes: FC<{ episodeIds?: number[] }> = ({ episodeIds = 
           </Table>
         </div>
       ) : (
-        <p className="py-8 text-center text-gray-500">No episodes found for this character.</p>
+        <p className="text-muted-foreground py-8 text-center">
+          No episodes found for this character.
+        </p>
       )}
     </div>
   );

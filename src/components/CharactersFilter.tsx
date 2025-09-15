@@ -54,7 +54,7 @@ export const CharactersFilter: FC = () => {
             <field.TextField
               wrapperProps={{ className: 'flex-1 relative' }}
               startAdornment={
-                <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
+                <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
               }
               placeholder="Search characters by name..."
               className="pl-10"
@@ -102,7 +102,7 @@ export const CharactersFilter: FC = () => {
             <field.SelectField
               wrapperProps={{ className: 'flex items-center gap-2' }}
               label="Items per page:"
-              labelProps={{ className: 'text-sm text-gray-600 m-0' }}
+              labelProps={{ className: 'text-muted-foreground m-0 text-sm' }}
               options={[PageSize.SMALL, PageSize.MEDIUM, PageSize.LARGE]}
               className="w-[80px]"
               disabled={isQueryFetching}

@@ -35,7 +35,7 @@ export const CharacterDetail: FC = () => {
       <div className="container mx-auto p-6">
         <div className="text-center">
           <h2 className="mb-4 text-2xl font-bold text-red-600">Character Not Found</h2>
-          <p className="mb-4 text-gray-600">{error.message}</p>
+          <p className="text-muted-foreground mb-4">{error.message}</p>
           <Button onClick={handleBack}>Back to Characters</Button>
           <Link to="/character" search={(prev) => prev}>
             Back to Characters
@@ -109,7 +109,7 @@ export const CharacterDetail: FC = () => {
             <h2 className="mb-4 text-xl font-semibold">Character Information</h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Status:</span>
+                <span className="text-muted-foreground font-medium">Status:</span>
                 <span
                   className={`rounded-full px-2 py-1 text-sm font-medium ${statusClasses[data.status]}`}
                 >
@@ -117,33 +117,33 @@ export const CharacterDetail: FC = () => {
                 </span>
               </div>
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Species:</span>
+                <span className="text-muted-foreground font-medium">Species:</span>
                 <span>{data.species}</span>
               </div>
               {data.type && (
                 <div className="flex items-center justify-between border-b py-2">
-                  <span className="font-medium text-gray-600">Type:</span>
+                  <span className="text-muted-foreground font-medium">Type:</span>
                   <span>{data.type}</span>
                 </div>
               )}
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Gender:</span>
+                <span className="text-muted-foreground font-medium">Gender:</span>
                 <span>{data.gender}</span>
               </div>
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Origin:</span>
+                <span className="text-muted-foreground font-medium">Origin:</span>
                 <span>{data.origin.name}</span>
               </div>
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Last Location:</span>
+                <span className="text-muted-foreground font-medium">Last Location:</span>
                 <span>{data.location.name}</span>
               </div>
               <div className="flex items-center justify-between border-b py-2">
-                <span className="font-medium text-gray-600">Episodes Count:</span>
+                <span className="text-muted-foreground font-medium">Episodes Count:</span>
                 <span>{data.episode.length}</span>
               </div>
               <div className="flex items-center justify-between py-2">
-                <span className="font-medium text-gray-600">Created:</span>
+                <span className="text-muted-foreground font-medium">Created:</span>
                 <span>{new Date(data.created).toLocaleDateString()}</span>
               </div>
             </div>

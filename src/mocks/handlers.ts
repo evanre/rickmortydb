@@ -12,7 +12,15 @@ const mockEpisodes = mockedData.episode as Episode[];
 
 const bseUrl = 'https://rickandmortyapi.com/api';
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) =>
+  new Promise((resolve) => {
+    if (import.meta.env.TEST) {
+      resolve(true);
+      return;
+    } else {
+      return setTimeout(resolve, ms);
+    }
+  });
 
 export const parseSearchParams = <T extends Record<string, string | number>>(
   url: URL,
@@ -76,20 +84,18 @@ export const handlers = [
 
     let filteredCharacters = mockCharacters;
 
-    // Filter by name
     if (name) {
       filteredCharacters = filteredCharacters.filter((char) =>
         char.name.toLowerCase().includes(name.toLowerCase()),
       );
     }
 
-    // Filter by status
     if (status) {
       filteredCharacters = filteredCharacters.filter(
         (char) => char.status.toLowerCase() === status.toLowerCase(),
       );
     }
-    // Filter by status
+
     if (gender) {
       filteredCharacters = filteredCharacters.filter(
         (char) => char.gender.toLowerCase() === gender.toLowerCase(),

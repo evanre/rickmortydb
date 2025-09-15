@@ -1,18 +1,18 @@
-import { beforeAll, afterEach, afterAll, expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';
+import { beforeAll, afterEach, afterAll, vi } from 'vitest';
 
 import { server } from '@/mocks/server';
 
 beforeAll(() => {
-  server.listen();
+  server.listen({ onUnhandledRequest: 'error' });
 });
 
 afterEach(() => {
   server.resetHandlers();
+  vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 afterAll(() => {
   server.close();
 });
-
-Object.assign(globalThis, { expect });

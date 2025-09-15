@@ -1,4 +1,4 @@
-import { getCharacters, getCharacter, type Character } from 'rickmortyapi';
+import { getCharacters, getCharacter, getEpisode, type Character } from 'rickmortyapi';
 
 import { type CharacterSearchParams, PageSize } from '@/lib/schemas';
 import { getPageStr } from '@/lib/utils';
@@ -89,4 +89,4 @@ export const getCharactersPerPage = async (
   };
 };
 
-export { getCharactersPerPage as getCharacters, getCharacter };
+export { getCharactersPerPage as getCharacters, getCharacter, getEpisode };

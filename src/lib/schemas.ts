@@ -60,7 +60,7 @@ export const characterSearchDefaults: CharacterSearchParams = {
 };
 
 export const characterParamsSchema = z.object({
-  id: z.number().int().nonnegative(),
+  id: z.coerce.number().int().positive(),
 });
 
 export type CharacterParams = z.infer<typeof characterParamsSchema>;

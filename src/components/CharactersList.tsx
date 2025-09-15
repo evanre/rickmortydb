@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { type Character } from 'rickmortyapi';
 import { toast } from 'sonner';
 
-import { useCharactersData, getCharacterQueryOptions } from '@/lib/queries';
+import { useCharactersData, characterQueryOptions } from '@/lib/queries';
 import { useFilters } from '@/lib/useFilters';
 import { getItemsRange, cn, statusClasses } from '@/lib/utils';
 import { charactersIndexRoute } from '@/router';
@@ -71,7 +71,7 @@ export function CharactersList() {
             params={{ id: row.original.id }}
             className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
             onMouseEnter={() => {
-              void queryClient.prefetchQuery(getCharacterQueryOptions(row.original.id));
+              void queryClient.prefetchQuery(characterQueryOptions(row.original.id));
             }}
           >
             {getValue()}

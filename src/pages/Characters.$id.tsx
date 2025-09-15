@@ -1,5 +1,7 @@
 import { type FC } from 'react';
 
+import { CharacterDetail } from '@/components/CharacterDetail';
+
 export const CharactersId: FC = () => {
-  return <div>Character Id Page</div>;
+  return <CharacterDetail />;
 };

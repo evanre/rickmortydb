@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient, queryOptions, keepPreviousData } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { getCharacters, getCharacter } from '@/lib/api';
+import { getCharacters, getCharacter, getEpisode } from '@/lib/api';
 import type { CharacterSearchParams } from '@/lib/schemas';
 
 export const queryKeys = {
   characters: (params: CharacterSearchParams) =>
     ['character', params.page, params.pageSize, params.name, params.status, params.gender] as const,
   character: (id: number) => ['character', id] as const,
+  episodes: (ids: number[]) => ['episode', ids] as const,
 } as const;
 
 const charactersQueryOptions = (params: CharacterSearchParams) =>
@@ -40,13 +41,25 @@ export const useCharactersData = (params: CharacterSearchParams) => {
   return query;
 };
 
-export const getCharacterQueryOptions = (id: number) =>
+export const characterQueryOptions = (id: number) =>
   queryOptions({
     queryKey: queryKeys.character(id),
     queryFn: () => getCharacter(id).then((res) => res.data),
     staleTime: 60_1000,
   });
 
-export const useCharacter = (id: number) => {
-  return useQuery(getCharacterQueryOptions(id));
+export const useCharacterData = (id: number) => {
+  return useQuery(characterQueryOptions(id));
+};
+
+export const episodesQueryOptions = (ids: number[]) =>
+  queryOptions({
+    queryKey: queryKeys.episodes(ids),
+    queryFn: () => getEpisode(ids).then((res) => res.data),
+    staleTime: 60_1000,
+    enabled: ids.length > 0,
+  });
+
+export const useEpisodesData = (ids: number[]) => {
+  return useQuery(episodesQueryOptions(ids));
 };

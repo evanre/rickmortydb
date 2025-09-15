@@ -1,15 +1,18 @@
 import * as _ from 'lodash-es';
-import { http, passthrough, HttpResponse, type PathParams } from 'msw';
-import { type Character, type Info, type CharacterFilter } from 'rickmortyapi';
+import { http, passthrough, HttpResponse, type PathParams, type JsonBodyType } from 'msw';
+import { type Character, type Episode, type Info, type CharacterFilter } from 'rickmortyapi';
 
 import { characterSearchDefaults } from '@/lib/schemas';
 import { getPageStr } from '@/lib/utils';
 
 import mockedData from './mockedData.json';
 
-const mockCharacters = mockedData.characters as Character[];
+const mockCharacters = mockedData.character as Character[];
+const mockEpisodes = mockedData.episode as Episode[];
 
 const bseUrl = 'https://rickandmortyapi.com/api';
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const parseSearchParams = <T extends Record<string, string | number>>(
   url: URL,
@@ -34,82 +37,94 @@ export const parseSearchParams = <T extends Record<string, string | number>>(
     { ...defaults },
   );
 
+const getEntitiesByIds = (
+  entities: { id: number }[],
+  _ids?: string | readonly string[],
+): HttpResponse<JsonBodyType> => {
+  if (!_ids) {
+    return new HttpResponse(null, { status: 400 });
+  }
+  const ids = typeof _ids === 'string' ? _ids.split(',') : _.concat([], _ids);
+  const found = entities.filter((char) => ids.includes(String(char.id)));
+
+  if (found.length === 0) {
+    return HttpResponse.json(null, { status: 404 });
+  }
+
+  if (found.length === 1) {
+    return HttpResponse.json(found[0]);
+  }
+
+  return HttpResponse.json(found);
+};
+
 export const handlers = [
-  http.get<PathParams, CharacterFilter>(
-    bseUrl + '/character:rest*',
-    async ({ params, request }) => {
-      // Only handle the base /character endpoint, not /character/:id or /character/somethingelse
-      if (params.rest !== '//') {
-        return;
-      }
+  http.get(bseUrl + '/character/avatar/:id', () => {
+    return;
+  }),
 
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate network delay
+  http.get(bseUrl + '/character//:ids', async ({ params }) => {
+    await wait(1000);
+    return getEntitiesByIds(mockCharacters, params.ids);
+  }),
 
-      const url = new URL(request.url);
-      const { page, name, status, gender } = parseSearchParams(url, characterSearchDefaults);
+  http.get<PathParams, CharacterFilter>(bseUrl + '/character//*', async ({ request }) => {
+    await wait(1000);
 
-      let filteredCharacters = mockCharacters;
+    const url = new URL(request.url);
+    const { page, name, status, gender } = parseSearchParams(url, characterSearchDefaults);
 
-      // Filter by name
-      if (name) {
-        filteredCharacters = filteredCharacters.filter((char) =>
-          char.name.toLowerCase().includes(name.toLowerCase()),
-        );
-      }
+    let filteredCharacters = mockCharacters;
 
-      // Filter by status
-      if (status) {
-        filteredCharacters = filteredCharacters.filter(
-          (char) => char.status.toLowerCase() === status.toLowerCase(),
-        );
-      }
-      // Filter by status
-      if (gender) {
-        filteredCharacters = filteredCharacters.filter(
-          (char) => char.gender.toLowerCase() === gender.toLowerCase(),
-        );
-      }
+    // Filter by name
+    if (name) {
+      filteredCharacters = filteredCharacters.filter((char) =>
+        char.name.toLowerCase().includes(name.toLowerCase()),
+      );
+    }
 
-      // Simulate pagination
-      const itemsPerPage = 20;
-      const startIndex = (page - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      const paginatedResults = filteredCharacters.slice(startIndex, endIndex);
+    // Filter by status
+    if (status) {
+      filteredCharacters = filteredCharacters.filter(
+        (char) => char.status.toLowerCase() === status.toLowerCase(),
+      );
+    }
+    // Filter by status
+    if (gender) {
+      filteredCharacters = filteredCharacters.filter(
+        (char) => char.gender.toLowerCase() === gender.toLowerCase(),
+      );
+    }
 
-      const totalPages = Math.ceil(filteredCharacters.length / itemsPerPage);
+    // Simulate pagination
+    const itemsPerPage = 20;
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedResults = filteredCharacters.slice(startIndex, endIndex);
 
-      if (paginatedResults.length === 0) {
-        return new HttpResponse({}, { status: 404 });
-      }
+    const totalPages = Math.ceil(filteredCharacters.length / itemsPerPage);
 
-      const response: Info<Character[]> = {
-        info: {
-          count: filteredCharacters.length,
-          pages: totalPages,
-          next: page < totalPages ? getPageStr(url, page + 1) : null,
-          prev: page > 1 ? getPageStr(url, page - 1) : null,
-        },
-        results: paginatedResults,
-      };
+    if (paginatedResults.length === 0) {
+      return HttpResponse.json(null, { status: 404 });
+    }
 
-      console.log('evre msw', response);
+    const response: Info<Character[]> = {
+      info: {
+        count: filteredCharacters.length,
+        pages: totalPages,
+        next: page < totalPages ? getPageStr(url, page + 1) : null,
+        prev: page > 1 ? getPageStr(url, page - 1) : null,
+      },
+      results: paginatedResults,
+    };
 
-      return HttpResponse.json(response);
-    },
-  ),
+    return HttpResponse.json(response);
+  }),
 
-  // http.get(bseUrl + '/character/:id', ({ params }) => {
-  //   const idParam = params.id;
-  //   if (typeof idParam !== 'string') return new HttpResponse(null, { status: 400 });
-  //   const id = parseInt(idParam, 10);
-  //   const character = mockCharacters.find((char) => char.id === id);
-  //
-  //   if (!character) {
-  //     return new HttpResponse(null, { status: 404 });
-  //   }
-  //
-  //   return HttpResponse.json(character);
-  // }),
+  http.get(bseUrl + '/episode//:ids', async ({ params }) => {
+    await wait(1000);
+    return getEntitiesByIds(mockEpisodes, params.ids);
+  }),
 
   http.get('*', () => {
     return passthrough();

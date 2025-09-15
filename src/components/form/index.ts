@@ -20,29 +20,3 @@ export const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
 });
-/*
-
-export const useFormAutoSubmit = <TValues>(
-  watchKeys?: readonly (keyof TValues)[],
-  watchKeysDebounced?: readonly (keyof TValues)[],
-  debounceMs = 1000,
-) => {
-  const form = useFormContext();
-  const watch = useStore(form.store, (state) => state.values);
-
-  const debouncedSubmit = useMemo(
-    () => debounce(() => form.handleSubmit(), debounceMs),
-    [form, debounceMs],
-  );
-
-  console.log('evre 1', { form, watch, watchKeys, watchKeysDebounced });
-
-  useEffect(() => {
-    void debouncedSubmit();
-
-    return () => {
-      debouncedSubmit.cancel();
-    };
-  }, [debouncedSubmit, watch]);
-};
-*/

@@ -1,4 +1,8 @@
+import * as _ from 'lodash-es';
 import {
+  useState,
+  useEffect,
+  useMemo,
   forwardRef,
   type ReactNode,
   type ComponentProps,
@@ -22,6 +26,7 @@ interface TextFieldProps extends BaseInputProps {
   wrapperProps?: ComponentProps<'div'>;
   startAdornment?: ReactNode;
   endAdornment?: ReactNode;
+  debounceMs?: number;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
@@ -32,32 +37,49 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       wrapperProps: { className: wrapperCn, ...wrapperProps } = {},
       startAdornment,
       endAdornment,
+      debounceMs = 0,
       ...inputProps
     },
     ref,
   ) => {
-    const field = useFieldContext<string>();
+    const { state, name, handleChange, handleBlur } = useFieldContext<string>();
+    const [value, setValue] = useState<string>(state.value);
+
+    const debounce = useMemo(
+      () =>
+        _.debounce((newValue: string) => {
+          handleChange(newValue);
+        }, debounceMs),
+      [debounceMs, handleChange],
+    );
+
+    useEffect(() => {
+      debounce(value);
+      return () => {
+        debounce.cancel();
+      };
+    }, [value, debounce]);
 
     return (
       <div className={cn('space-y-1', wrapperCn)} {...wrapperProps}>
         {label && (
-          <Label htmlFor={field.name} {...labelProps}>
+          <Label htmlFor={name} {...labelProps}>
             {label}
           </Label>
         )}
         {startAdornment && startAdornment}
         <Input
           ref={ref}
-          id={field.name}
-          value={field.state.value}
+          id={name}
+          value={value}
           onChange={(e) => {
-            field.handleChange(e.target.value);
+            setValue(e.target.value);
           }}
-          onBlur={field.handleBlur}
+          onBlur={handleBlur}
           {...inputProps}
         />
         {endAdornment && endAdornment}
-        <FieldErrors meta={field.state.meta} />
+        <FieldErrors meta={state.meta} />
       </div>
     );
   },

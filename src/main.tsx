@@ -6,9 +6,9 @@ import ReactDOM from 'react-dom/client';
 
 import { Toaster } from '@/components/ui/sonner';
 
-import reportWebVitals from './reportWebVitals.ts';
+import reportWebVitals from './reportWebVitals';
+import { router, queryClient } from './router';
 import './styles.css';
-import { router, queryClient } from './router.tsx';
 
 const container = document.getElementById('app');
 if (!container) {
@@ -16,16 +16,36 @@ if (!container) {
 }
 
 const root = ReactDOM.createRoot(container);
-root.render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-        <RouterProvider router={router} />
-        <Toaster />
-      </ThemeProvider>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+
+function renderApp() {
+  root.render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <RouterProvider router={router} />
+          <Toaster />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
+
+void (async () => {
+  if (import.meta.env.DEV) {
+    try {
+      const { worker } = await import('@/mocks/browser');
+      await worker.start();
+    } catch (e) {
+      console.warn('MSW failed to start, continuing without mocks.', e);
+    }
+  }
+  renderApp();
+})();
 
 // eslint-disable-next-line no-console
-reportWebVitals(console.log);
+void reportWebVitals(console.log);

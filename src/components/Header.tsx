@@ -9,12 +9,7 @@ export default function Header() {
         <nav className="flex items-center justify-between">
           <Link
             to="/"
-            search={{
-              page: undefined,
-              pageSize: undefined,
-              name: undefined,
-              status: undefined,
-            }}
+            preload={false}
             className="text-2xl font-bold text-green-600 transition-colors hover:text-green-700"
           >
             🛸 Rick & Morty DB

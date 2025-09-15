@@ -1,6 +1,6 @@
 import { type FC } from 'react';
 
-import { Spinner } from '@/components/ui/spinner.tsx';
+import { Spinner } from '@/components/ui/spinner';
 
 export const Pending: FC = () => {
   return <Spinner variant="bars" size={32} />;

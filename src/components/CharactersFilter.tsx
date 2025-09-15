@@ -2,38 +2,43 @@ import { useStore } from '@tanstack/react-form';
 import * as _ from 'lodash-es';
 import { RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useEffect, type FC } from 'react';
+import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/form';
-import { Button } from '@/components/ui/button.tsx';
-import { CharacterStatus, PageSize } from '@/lib/schemas';
-import { useCharactersSearch } from '@/lib/searches';
+import { Button } from '@/components/ui/button';
+import { useCharactersData } from '@/lib/queries';
+import { CharacterStatus, CharacterGender, PageSize, characterSearchDefaults } from '@/lib/schemas';
+import { useFilters } from '@/lib/useFilters';
 import { cn } from '@/lib/utils';
+import { charactersIndexRoute } from '@/router';
 
 export const CharactersFilter: FC = () => {
-  const { searchCurrent, searchDefaults, navigate, debouncedNavigate } = useCharactersSearch();
+  const { filters, resetFilters, setFilters } = useFilters(charactersIndexRoute.fullPath);
+
+  const { isFetching: isQueryFetching, refetch } = useCharactersData(filters);
 
   const form = useAppForm({
-    defaultValues: searchCurrent,
-    onSubmit: ({ value }) => {
-      if (_.isEqual(value, searchCurrent)) {
-        return;
-      }
-      const next = { ...value, page: 1 };
-
-      if (next.name !== searchCurrent.name) {
-        debouncedNavigate(next);
-      } else {
-        void navigate({ search: next, replace: true });
-      }
-    },
+    defaultValues: filters,
   });
   const values = useStore(form.store, (state) => state.values);
 
-  const isQueryLoading = false;
+  const handleRefresh = () => {
+    void refetch()
+      .then(() => {
+        return toast.success('Data refreshed');
+      })
+      .catch(() => {
+        return toast.error('Error refreshing data');
+      });
+  };
 
   useEffect(() => {
-    void form.handleSubmit(values);
-  }, [form, values]);
+    void setFilters(values);
+  }, [setFilters, values]);
+
+  useEffect(() => {
+    form.reset();
+  }, [form, filters]);
 
   return (
     <form
@@ -53,6 +58,7 @@ export const CharactersFilter: FC = () => {
               }
               placeholder="Search characters by name..."
               className="pl-10"
+              debounceMs={800}
             />
           )}
         </form.AppField>
@@ -72,6 +78,22 @@ export const CharactersFilter: FC = () => {
             />
           )}
         </form.AppField>
+
+        <form.AppField name="gender">
+          {(field) => (
+            <field.SelectField
+              placeholder="Filter by gender"
+              anyOptionLabel="Any gender"
+              options={[
+                ...Object.values(CharacterGender).map((value) => ({
+                  label: _.capitalize(value),
+                  value,
+                })),
+              ]}
+              className="w-[200px]"
+            />
+          )}
+        </form.AppField>
       </div>
 
       <div className="flex items-center justify-between">
@@ -83,6 +105,7 @@ export const CharactersFilter: FC = () => {
               labelProps={{ className: 'text-sm text-gray-600 m-0' }}
               options={[PageSize.SMALL, PageSize.MEDIUM, PageSize.LARGE]}
               className="w-[80px]"
+              disabled={isQueryFetching}
             />
           )}
         </form.AppField>
@@ -92,16 +115,20 @@ export const CharactersFilter: FC = () => {
             variant="outline"
             size="sm"
             type="button"
-            onClick={() => {
-              form.reset(searchDefaults);
-              void form.handleSubmit();
-            }}
+            onClick={() => void resetFilters()}
+            disabled={_.isEqual(filters, characterSearchDefaults)}
           >
             <RotateCcw className="mr-2 h-4 w-4" />
             Clear
           </Button>
-          <Button variant="outline" size="sm" type="button" disabled={isQueryLoading}>
-            <RefreshCw className={cn('mr-2 h-4 w-4', { 'animate-spin': isQueryLoading })} />
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={handleRefresh}
+            disabled={isQueryFetching}
+          >
+            <RefreshCw className={cn('mr-2 h-4 w-4', { 'animate-spin': isQueryFetching })} />
             Refresh
           </Button>
         </div>

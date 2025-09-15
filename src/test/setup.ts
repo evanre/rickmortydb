@@ -1,7 +1,7 @@
 import { beforeAll, afterEach, afterAll, expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
-import { server } from './mocks/server';
+import { server } from '@/mocks/server';
 
 beforeAll(() => {
   server.listen();

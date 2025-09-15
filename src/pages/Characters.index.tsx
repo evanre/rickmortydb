@@ -1,21 +1,8 @@
 import { type FC } from 'react';
 
-import { CharactersFilter } from '@/components';
-// import { useCharacters, queryKeys } from '@/lib/queries'
-// import { useCharactersData } from '@/lib/queries';
-// import { useCharactersSearch } from '@/lib/searches';
+import { CharactersFilter, CharactersList } from '@/components';
 
 export const CharactersIndex: FC = () => {
-  // const {
-  //   data,
-  //   error,
-  //   isLoading: isQueryLoading,
-  //   isPlaceholderData,
-  //   refetch,
-  // } = useCharactersData(search);
-
-  // console.log('Search params:', data);
-
   return (
     <div className="container mx-auto p-6">
       <div className="mb-6">
@@ -26,6 +13,8 @@ export const CharactersIndex: FC = () => {
       </div>
 
       <CharactersFilter />
+
+      <CharactersList />
     </div>
   );
 };

@@ -13,7 +13,7 @@ import {
   characterSearchSchema,
   characterSearchDefaults,
   characterParamsSchema,
-} from '@/lib/schemas.ts';
+} from '@/lib/schemas';
 import { CharactersIndex, CharactersId } from '@/pages';
 
 export const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -21,14 +21,14 @@ export const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }
   notFoundComponent: NotFound,
   loader: ({ location }) => {
     if (location.pathname === '/') {
-      return redirect({ to: '/characters', search: characterSearchDefaults });
+      return redirect({ to: '/character', search: {} });
     }
   },
 });
 
 export const charactersRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: 'characters',
+  path: 'character',
 });
 
 export const charactersIndexRoute = createRoute({
@@ -55,7 +55,7 @@ export const routeTree = rootRoute.addChildren([
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30 * 1000,
+      staleTime: 30_1000,
       retry: 2,
     },
   },

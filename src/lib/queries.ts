@@ -1,28 +1,52 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { getCharacters, getCharacter } from 'rickmortyapi';
+import { useQuery, useQueryClient, queryOptions, keepPreviousData } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
+import { getCharacters, getCharacter } from '@/lib/api';
 import type { CharacterSearchParams } from '@/lib/schemas';
 
 export const queryKeys = {
   characters: (params: CharacterSearchParams) =>
-    ['characters', params.page, params.pageSize, params.name, params.status] as const,
+    ['character', params.page, params.pageSize, params.name, params.status, params.gender] as const,
   character: (id: number) => ['character', id] as const,
 } as const;
 
-export const useCharactersData = (params: CharacterSearchParams) => {
-  return useQuery({
+const charactersQueryOptions = (params: CharacterSearchParams) =>
+  queryOptions({
     queryKey: queryKeys.characters(params),
-    queryFn: () => getCharacters(params),
+    queryFn: () => getCharacters(params).then((res) => res.data),
     placeholderData: keepPreviousData,
-    staleTime: 30 * 1000,
-    gcTime: 5 * 60 * 1000,
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
   });
+
+export const useCharactersData = (params: CharacterSearchParams) => {
+  const query = useQuery(charactersQueryOptions(params));
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const data = query.data;
+    if (!query.isSuccess || !data) {
+      return;
+    }
+
+    if (data.info?.prev) {
+      void queryClient.prefetchQuery(charactersQueryOptions({ ...params, page: params.page - 1 }));
+    }
+    if (data.info?.next) {
+      void queryClient.prefetchQuery(charactersQueryOptions({ ...params, page: params.page + 1 }));
+    }
+  }, [query.data, query.isSuccess, queryClient, params]);
+
+  return query;
 };
 
-export const useCharacter = (id: number) => {
-  return useQuery({
+export const getCharacterQueryOptions = (id: number) =>
+  queryOptions({
     queryKey: queryKeys.character(id),
-    queryFn: () => getCharacter(id),
-    staleTime: 60 * 1000,
+    queryFn: () => getCharacter(id).then((res) => res.data),
+    staleTime: 60_1000,
   });
+
+export const useCharacter = (id: number) => {
+  return useQuery(getCharacterQueryOptions(id));
 };

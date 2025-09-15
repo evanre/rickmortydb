@@ -7,7 +7,6 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import unicorn from 'eslint-plugin-unicorn';
 import promise from 'eslint-plugin-promise';
 import perfectionist from 'eslint-plugin-perfectionist';
-import unusedImports from 'eslint-plugin-unused-imports';
 import testingLibrary from 'eslint-plugin-testing-library';
 import jestDom from 'eslint-plugin-jest-dom';
 import vitest from 'eslint-plugin-vitest';
@@ -15,7 +14,14 @@ import vitest from 'eslint-plugin-vitest';
 export default tseslint.config(
   {
     name: 'base',
-    ignores: ['dist', 'coverage', '.vite', 'node_modules', '*.config.{js,cjs,mjs}'],
+    ignores: [
+      'dist',
+      'coverage',
+      '.vite',
+      'node_modules',
+      '*.config.{js,cjs,mjs}',
+      'public/mockServiceWorker.js',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -41,6 +47,7 @@ export default tseslint.config(
       ],
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/require-await': 'error',
+      '@typescript-eslint/no-dynamic-delete': 'off',
     },
   },
 
@@ -67,14 +74,8 @@ export default tseslint.config(
 
   {
     name: 'imports',
-    plugins: { perfectionist, 'unused-imports': unusedImports },
+    plugins: { perfectionist },
     rules: {
-      'unused-imports/no-unused-imports': 'error',
-      'unused-imports/no-unused-vars': [
-        'warn',
-        { vars: 'all', varsIgnorePattern: '^_', args: 'after-used', argsIgnorePattern: '^_' },
-      ],
-
       'perfectionist/sort-imports': [
         'error',
         {
@@ -158,18 +159,14 @@ export default tseslint.config(
       'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 1 }],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-debugger': 'error',
-      'no-restricted-syntax': ['error', {
-        message: 'Do not import default from lodash-es. Use a namespace import (* as) instead.',
-        selector: 'ImportDeclaration[source.value="lodash-es"] ImportDefaultSpecifier',
-      }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          message: 'Do not import default from lodash-es. Use a namespace import (* as) instead.',
+          selector: 'ImportDeclaration[source.value="lodash-es"] ImportDefaultSpecifier',
+        },
+      ],
       semi: ['error', 'always'],
     },
   },
-
-  // {
-  //   name: 'prettier-compat',
-  //   rules: {
-  //     ...((await import('eslint-config-prettier')).default.rules ?? {}),
-  //   },
-  // },
 );

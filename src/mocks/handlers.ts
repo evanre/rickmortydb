@@ -56,7 +56,7 @@ const getEntitiesByIds = (
   const found = entities.filter((char) => ids.includes(String(char.id)));
 
   if (found.length === 0) {
-    return HttpResponse.json(null, { status: 404 });
+    return HttpResponse.json({ error: 'There is nothing here' }, { status: 404 });
   }
 
   if (found.length === 1) {
@@ -102,6 +102,10 @@ export const handlers = [
       );
     }
 
+    if (filteredCharacters.length === 0) {
+      return HttpResponse.json({ error: 'There is nothing here' }, { status: 404 });
+    }
+
     // Simulate pagination
     const itemsPerPage = 20;
     const startIndex = (page - 1) * itemsPerPage;
@@ -111,7 +115,7 @@ export const handlers = [
     const totalPages = Math.ceil(filteredCharacters.length / itemsPerPage);
 
     if (paginatedResults.length === 0) {
-      return HttpResponse.json(null, { status: 404 });
+      return HttpResponse.json({ error: 'There is nothing here' }, { status: 404 });
     }
 
     const response: Info<Character[]> = {

@@ -1,55 +1,72 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter, createMemoryHistory } from '@tanstack/react-router';
-import { render as rtlRender, screen, waitFor } from '@testing-library/react';
+import {
+  render as rtlRender,
+  type RenderOptions,
+  renderHook as rtlRenderHook,
+  type RenderHookOptions,
+} from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
+import { expect } from 'vitest';
 
-import { routeTree } from '@/router';
+import { makeQueryClient, basicRouterConfig } from '@/router';
 
-export function createTestWrapper(initialEntries: string[] = ['/']) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: 0,
-      },
-    },
-  });
+export function expectToBeDefined<T>(value: T | undefined): asserts value is T {
+  expect(value).toBeDefined();
+}
 
-  const memoryHistory = createMemoryHistory({
-    initialEntries,
+interface CreateTestWrapperParams {
+  initialEntries?: string[];
+  queryClientConfig?: Parameters<typeof makeQueryClient>[0];
+}
+
+const createTestWrapper = ({
+  initialEntries = ['/character'],
+  queryClientConfig = {},
+}: CreateTestWrapperParams = {}) => {
+  const queryClient = makeQueryClient({
+    queries: { retry: false, gcTime: 0, staleTime: 0 },
+    ...queryClientConfig,
   });
 
   const router = createRouter({
-    routeTree,
+    ...basicRouterConfig,
     context: {
       queryClient,
     },
-    history: memoryHistory,
+    history: createMemoryHistory({
+      initialEntries,
+    }),
+    origin: 'http://localhost/',
   });
 
-  return function TestWrapper({ children }: { children: ReactNode }) {
+  function TestWrapper({ children }: { children: ReactNode }): ReactElement {
     return (
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
         {children}
       </QueryClientProvider>
     );
-  };
+  }
+
+  return { TestWrapper, router, queryClient };
+};
+
+export function render(
+  ui: ReactElement,
+  wrapperOptions: CreateTestWrapperParams = {},
+  options: RenderOptions = {},
+) {
+  const { TestWrapper, router, queryClient } = createTestWrapper(wrapperOptions);
+  const utils = rtlRender(ui, { wrapper: TestWrapper, ...options });
+  return { ...utils, router, queryClient };
 }
-
-export function render(ui: ReactElement, options: { route?: string } = {}) {
-  const Wrapper = createTestWrapper(options.route ? [options.route] : ['/']);
-  return rtlRender(ui, { wrapper: Wrapper });
+export function renderHook<Result, Props>(
+  callback: (props: Props) => Result,
+  wrapperOptions: CreateTestWrapperParams = {},
+  options: RenderHookOptions<Props> = {},
+) {
+  const { TestWrapper, router, queryClient } = createTestWrapper(wrapperOptions);
+  const utils = rtlRenderHook(callback, { wrapper: TestWrapper, ...options });
+  return { ...utils, router, queryClient };
 }
-
-export async function waitForLoadingToFinish() {
-  const { expect } = await import('vitest');
-  await waitFor(() => {
-    expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
-  });
-}
-
-export * from '@testing-library/react';
-export { screen, waitFor };
-
-export { render as default };

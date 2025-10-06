@@ -27,13 +27,7 @@ export function CharactersList() {
   const queryClient = useQueryClient();
 
   const { filters, resetFilters, setFilters } = useFilters(charactersIndexRoute.fullPath);
-  const {
-    data,
-    error,
-    isLoading: isQueryLoading,
-    isFetching: isQueryFetching,
-    refetch,
-  } = useCharactersData(filters);
+  const { data, error, isFetching: isQueryFetching, refetch } = useCharactersData(filters);
 
   const handleRefresh = () => {
     void refetch()
@@ -167,7 +161,7 @@ export function CharactersList() {
             ))}
           </TableHeader>
           <TableBody>
-            {isQueryLoading ? (
+            {isQueryFetching ? (
               Array.from({ length: filters.pageSize }).map((_, i) => (
                 <TableRow key={i}>
                   <TableCell colSpan={columns.length}>

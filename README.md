@@ -25,14 +25,15 @@ A modern, responsive single-page application that displays characters from the R
 - **Tailwind CSS + shadcn/ui + Lucide**
 - **Zod** for schema validation
 - **MSW**, Vitest, React Testing Library, Happy DOM
+- **Bun** Runtime & Package Manager
 
 ## 📦 Build & Preview
 
 ```bash
 git clone <repo>
 cd rickmortydb
-npm install
-npm run dev
+bun install / npm install
+bun run dev / npm run dev
 ```
 
 The application will be available at `http://localhost:3000`

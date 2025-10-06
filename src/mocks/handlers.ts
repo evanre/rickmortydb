@@ -12,13 +12,13 @@ const mockEpisodes = mockedData.episode as Episode[];
 
 const bseUrl = 'https://rickandmortyapi.com/api';
 
-const wait = (ms: number) =>
+// Simulate network delay but skip it during tests
+const wait = (ms = 1000) =>
   new Promise((resolve) => {
     if (import.meta.env.TEST) {
       resolve(true);
-      return;
     } else {
-      return setTimeout(resolve, ms);
+      setTimeout(resolve, ms);
     }
   });
 
@@ -72,12 +72,12 @@ export const handlers = [
   }),
 
   http.get(bseUrl + '/character//:ids', async ({ params }) => {
-    await wait(1000);
+    await wait();
     return getEntitiesByIds(mockCharacters, params.ids);
   }),
 
   http.get<PathParams, CharacterFilter>(bseUrl + '/character//*', async ({ request }) => {
-    await wait(1000);
+    await wait();
 
     const url = new URL(request.url);
     const { page, name, status, gender } = parseSearchParams(url, characterSearchDefaults);
@@ -132,7 +132,7 @@ export const handlers = [
   }),
 
   http.get(bseUrl + '/episode//:ids', async ({ params }) => {
-    await wait(1000);
+    await wait();
     return getEntitiesByIds(mockEpisodes, params.ids);
   }),
 

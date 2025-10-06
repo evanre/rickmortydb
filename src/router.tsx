@@ -1,10 +1,11 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, type DefaultOptions as QueryClientConfig } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
-  createRouter,
   createRoute,
   redirect,
   stripSearchParams,
+  type RouterOptions,
+  type AnyRoute,
 } from '@tanstack/react-router';
 
 import { NotFound, Pending, Error } from '@/components';
@@ -52,30 +53,22 @@ export const routeTree = rootRoute.addChildren([
   charactersRoute.addChildren([charactersIndexRoute, charactersIdRoute]),
 ]);
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_1000,
-      retry: 2,
+export const makeQueryClient = (queryClientConfig: QueryClientConfig = {}): QueryClient =>
+  new QueryClient({
+    defaultOptions: {
+      ...{
+        queries: { staleTime: 30_000, retry: 2 },
+      },
+      ...queryClientConfig,
     },
-  },
-});
+  });
 
-export const router = createRouter({
+export const basicRouterConfig = {
   routeTree,
-  context: {
-    queryClient,
-  },
   defaultPendingComponent: Pending,
   defaultErrorComponent: Error,
-  defaultPreload: 'intent',
+  defaultPreload: 'intent' as const,
   defaultPreloadStaleTime: 0,
   defaultStructuralSharing: true,
   scrollRestoration: true,
-});
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
-}
+} satisfies Partial<RouterOptions<AnyRoute, 'never', true>>;

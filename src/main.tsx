@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
+import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
@@ -7,8 +7,15 @@ import ReactDOM from 'react-dom/client';
 import { Toaster } from '@/components/ui/sonner';
 
 import reportWebVitals from './reportWebVitals';
-import { router, queryClient } from './router';
+import { makeQueryClient, basicRouterConfig } from './router';
 import './styles.css';
+
+const queryClient = makeQueryClient();
+
+export const router = createRouter({
+  ...basicRouterConfig,
+  context: { queryClient },
+});
 
 const container = document.getElementById('app');
 if (!container) {
@@ -51,3 +58,9 @@ void (async () => {
 
 // eslint-disable-next-line no-console
 void reportWebVitals(console.log);
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
+}
